@@ -1,3 +1,5 @@
+import { setUpMaxValueHeight } from "./maxValueHeight";
+
 const STORAGE_KEY = "note-properties-collapsed";
 
 function init() {
@@ -20,10 +22,12 @@ function init() {
   };
 
   details.addEventListener("toggle", toggleHandler);
+  const cleanUpMaxValueHeight = setUpMaxValueHeight(details);
 
   if (typeof window !== "undefined" && window.addCleanup) {
     window.addCleanup(() => {
       details.removeEventListener("toggle", toggleHandler);
+      cleanUpMaxValueHeight();
     });
   }
 }

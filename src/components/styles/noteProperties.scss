@@ -118,12 +118,45 @@
     gap: 0.3rem;
   }
 
+  // As in Obsidian: a pill is at most as wide as its column, and a long tag wraps inside it
+  // (mid-word when it has no break point) instead of overflowing.
   .multi-select-pill {
     display: inline-flex;
+    max-width: 100%;
     padding: 0.1rem 0.4rem;
     border-radius: 3px;
     background: var(--highlight);
     font-size: 0.85em;
+  }
+
+  .multi-select-pill-content {
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  // `maxValueHeight`: a value taller than the limit scrolls inside its row. The script sets
+  // `--fade-top`/`--fade-bottom` while there's more above/below, which fades that edge out:
+  // phones hide scrollbars, so this is what shows there's more.
+  &.has-max-value-height .note-properties-value {
+    max-height: var(--note-properties-max-value-height);
+    overflow-y: auto;
+    --fade-top: 0px;
+    --fade-bottom: 0px;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--fade-top),
+      #000 calc(100% - var(--fade-bottom)),
+      transparent
+    );
+
+    &.has-more-above {
+      --fade-top: 0.75em;
+    }
+
+    &.has-more-below {
+      --fade-bottom: 0.75em;
+    }
   }
 
   .note-properties-tag {
