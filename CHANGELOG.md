@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+### Minor Changes
+
+- d06a47e: Long tags wrap inside their pill as in Obsidian: a pill is at most as wide as its column, so a tag without break points no longer pushes the page sideways. New `maxValueHeight` option, a number of lines (`2`) or a CSS length (`"6rem"`): a property value taller than that, such as many or long tags, scrolls inside its row, with a fade where there is more. Unset by default.
+
 ## 1.2.4
 
 ### Patch Changes
