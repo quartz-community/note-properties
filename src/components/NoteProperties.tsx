@@ -13,6 +13,45 @@ import script from "./scripts/noteProperties.inline.ts";
 
 export interface NotePropertiesComponentOptions {
   collapsed?: boolean;
+  /**
+   * Maximum height of each property's value: a number of lines (`2`), or a CSS length (`6rem`,
+   * `120px`). A value that is taller (many or long tags, a long text) scrolls inside its row, with
+   * a fade where there is more. Unset (the default): values take the room they need, as in
+   * Obsidian.
+   */
+  maxValueHeight?: string | number;
+}
+
+/** A CSS length the `maxValueHeight` option accepts: a positive number and a unit. */
+const CSS_LENGTH_RE = /^(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|lh|rlh|vh|svh|dvh|ch|ex)$/;
+
+/** The `maxValueHeight` option, read: a number of lines, or a CSS length. */
+export type MaxValueHeight = { lines: number } | { length: string };
+
+/**
+ * The `maxValueHeight` option if it's valid: a whole number of lines (`2` or `"2"`), or a CSS
+ * length (`"6rem"`). Anything else is ignored, with a warning.
+ */
+export function maxValueHeightOf(value: unknown): MaxValueHeight | undefined {
+  if (value === undefined || value === null || value === "") return undefined;
+  const trimmed = typeof value === "string" ? value.trim() : value;
+  const lines = typeof trimmed === "string" && /^\d+$/.test(trimmed) ? Number(trimmed) : trimmed;
+  if (typeof lines === "number" && Number.isInteger(lines) && lines >= 1) return { lines };
+  if (typeof trimmed === "string" && CSS_LENGTH_RE.test(trimmed)) return { length: trimmed };
+  console.warn(
+    `[note-properties] maxValueHeight must be a number of lines (2) or a CSS length ("6rem", "120px"); ignoring ${JSON.stringify(value)}`,
+  );
+  return undefined;
+}
+
+/**
+ * The panel's style for `maxValueHeight`. A number of lines is measured in the browser (a row of
+ * tags is taller than a line of text, and themes restyle tags); until then, and without
+ * JavaScript, it's that many lines of the value's text.
+ */
+function maxValueHeightStyle(max: MaxValueHeight): string {
+  const height = "lines" in max ? `calc(${max.lines} * 1lh)` : max.length;
+  return `--note-properties-max-value-height: ${height}`;
 }
 
 const WIKILINK_RE = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
@@ -281,6 +320,7 @@ const CollapseIcon = () => (
 
 export default ((opts?: NotePropertiesComponentOptions) => {
   const { collapsed = false } = opts ?? {};
+  const maxValueHeight = maxValueHeightOf(opts?.maxValueHeight);
 
   const Component: QuartzComponent = (props: QuartzComponentProps) => {
     const noteProps = props.fileData?.noteProperties as
@@ -324,7 +364,12 @@ export default ((opts?: NotePropertiesComponentOptions) => {
           "note-properties",
           "metadata-container",
           isCollapsed ? "is-collapsed" : undefined,
+          maxValueHeight ? "has-max-value-height" : undefined,
         )}
+        style={maxValueHeight ? maxValueHeightStyle(maxValueHeight) : undefined}
+        data-max-value-lines={
+          maxValueHeight && "lines" in maxValueHeight ? maxValueHeight.lines : undefined
+        }
         open={!isCollapsed}
         data-collapsed={isCollapsed}
         data-property-count={entries.length}

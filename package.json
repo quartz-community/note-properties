@@ -136,6 +136,13 @@
         "type": "boolean",
         "description": "Hide the visual properties panel while still processing frontmatter"
       },
+      "maxValueHeight": {
+        "type": [
+          "number",
+          "string"
+        ],
+        "description": "Maximum height of each property's value: a number of lines (2) or a CSS length (6rem); taller values scroll. Unset: no limit"
+      },
       "delimiters": {
         "type": "string",
         "description": "Frontmatter delimiters (only used by Quartz versions without built-in frontmatter; otherwise set configuration.frontmatter)"
