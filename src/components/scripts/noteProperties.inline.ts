@@ -41,6 +41,6 @@ document.addEventListener("render", () => {
 // A popover preview (Quartz 5.6+) shows another note's properties view: apply the reader's
 // collapsed state and the value heights to that one too.
 document.addEventListener("popover", (event) => {
-  const element = (event as CustomEvent<{ element?: HTMLElement }>).detail?.element;
+  const element = event.detail?.element;
   if (element) init(element);
 });
