@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2
+
+### Patch Changes
+
+- 014f2d0: Popover previews show the properties view collapsed or expanded as the reader left it, and apply `maxValueHeight` (needs Quartz 5.6, which announces previews with a `popover` event).
+
 ## 1.3.1
 
 ### Patch Changes
