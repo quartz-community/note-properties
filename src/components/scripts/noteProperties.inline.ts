@@ -2,8 +2,8 @@ import { setUpMaxValueHeight } from "./maxValueHeight";
 
 const STORAGE_KEY = "note-properties-collapsed";
 
-function init() {
-  const details = document.querySelector<HTMLDetailsElement>("details.note-properties");
+function init(root: Document | Element = document) {
+  const details = root.querySelector<HTMLDetailsElement>("details.note-properties");
   if (!details) return;
 
   // Obsidian marks a collapsed block with `is-collapsed`; themes style that.
@@ -37,4 +37,10 @@ document.addEventListener("nav", () => {
 });
 document.addEventListener("render", () => {
   init();
+});
+// A popover preview (Quartz 5.6+) shows another note's properties view: apply the reader's
+// collapsed state and the value heights to that one too.
+document.addEventListener("popover", (event) => {
+  const element = (event as CustomEvent<{ element?: HTMLElement }>).detail?.element;
+  if (element) init(element);
 });
